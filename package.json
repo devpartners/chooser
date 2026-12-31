@@ -1,0 +1,25 @@
+{
+  "name": "choose-randomly",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Random selection as a spectator sport: names battle to be picked first to N, live on the web.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "setup": "npm install && npm install --prefix api && npx playwright install chromium webkit",
+    "dev": "node dev/server.mjs",
+    "test": "node --test 'tests/unit/*.test.mjs'",
+    "test:e2e": "playwright test",
+    "test:azure": "./scripts/test-azure-local.sh",
+    "build": "./scripts/build-dist.sh",
+    "preview-image": "node dev/preview-image.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@azure/static-web-apps-cli": "^2.1.0",
+    "@playwright/test": "^1.66.1",
+    "azurite": "^3.38.0"
+  }
+}
