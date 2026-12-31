@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="text-scale" content="scale">
+<title>Chooser: let the names battle it out</title>
+<meta name="description" content="Add the names, pick a start time and send everyone a watch code. Names are drawn at random until one gets there first.">
+<meta name="theme-color" content="#101418">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/anybody-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/app.css">
+<script type="module" src="/js/create.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main content</a>
+
+<header class="bar">
+  <a class="brand" href="/">Chooser</a>
+  <form class="join" id="join" novalidate>
+    <label for="join-code">Watch code</label>
+    <input id="join-code" name="code" class="code-input" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="12">
+    <button class="button" type="submit">Watch</button>
+  </form>
+  <p class="error join-error" id="join-error" hidden></p>
+</header>
+<noscript><p class="page">This page needs JavaScript to run the battle.</p></noscript>
+<main id="main" class="split" tabindex="-1">
+  <div class="setup">
+    <h1>Who gets it? Let them battle.</h1>
+    <p class="lede">Names get drawn at random, over and over, until one of them has been called enough times to win. Everyone watches it happen live.</p>
+    <form id="create" novalidate>
+      <div class="field">
+        <label for="title">What are they playing for?</label>
+        <span class="hint" id="title-hint">For example, Patriots tickets.</span>
+        <input id="title" name="title" maxlength="80" autocomplete="off" required aria-describedby="title-hint">
+        <span class="error" id="title-error"></span>
+      </div>
+      <div class="field">
+        <label for="choices">Who’s in?</label>
+        <span class="hint" id="choices-hint">One name per line, or separated by commas. From 2 to 50.</span>
+        <textarea id="choices" name="choices" rows="6" autocomplete="off" autocapitalize="words" spellcheck="false" required aria-describedby="choices-hint choices-count"></textarea>
+        <span class="hint" id="choices-count"></span>
+        <span class="error" id="choices-error"></span>
+      </div>
+      <fieldset id="start">
+        <legend>When does it start?</legend>
+        <label class="choice"><input type="radio" name="start" value="120"> In 2 minutes</label>
+        <label class="choice"><input type="radio" name="start" value="600" checked> In 10 minutes</label>
+        <label class="choice"><input type="radio" name="start" value="at"> At a set date and time</label>
+        <div class="field" id="start-at-field" hidden>
+          <label for="startAt">Date and time</label>
+          <span class="hint" id="startAt-hint"></span>
+          <input id="startAt" name="startAt" type="datetime-local" aria-describedby="startAt-hint">
+          <span class="error" id="startAt-error"></span>
+        </div>
+      </fieldset>
+      <div class="pair">
+        <div class="field">
+          <label for="target">Picks needed to win</label>
+          <input id="target" name="target" type="text" inputmode="numeric" value="101" autocomplete="off" required>
+          <span class="error" id="target-error"></span>
+        </div>
+        <div class="field">
+          <label for="durationSeconds">How long should it last?</label>
+          <select id="durationSeconds" name="durationSeconds">
+            <option value="30">30 seconds</option><option value="60">1 minute</option><option value="120" selected>2 minutes</option>
+            <option value="180">3 minutes</option><option value="300">5 minutes</option><option value="600">10 minutes</option>
+          </select>
+          <span class="error" id="durationSeconds-error"></span>
+        </div>
+      </div>
+      <p class="estimate" id="estimate"></p>
+      <div class="field" id="passcode-field" hidden>
+        <label for="passcode">Host passcode</label>
+        <span class="hint" id="passcode-hint">Whoever runs this site can give you this.</span>
+        <input id="passcode" name="passcode" type="password" autocomplete="current-password" aria-describedby="passcode-hint">
+        <span class="error" id="passcode-error"></span>
+      </div>
+      <button class="button" type="submit" id="submit">Create the battle</button>
+      <p class="error" id="form-error" role="alert"></p>
+    </form>
+    <section id="yours" hidden aria-labelledby="yours-title">
+      <h2 id="yours-title">Battles you’re hosting</h2>
+      <ul class="yours" role="list"></ul>
+    </section>
+  </div>
+  <section class="stage preview" id="preview" aria-labelledby="preview-title">
+    <h2 class="visually-hidden" id="preview-title">Practice board</h2>
+    <p class="call" id="preview-call"></p>
+    <div class="row"><button class="button go" type="button" id="practice">Run a practice round</button><button class="button quiet" type="button" id="preview-sound" aria-pressed="false">Sound</button></div>
+  </section>
+</main>
+<footer class="foot"><a href="/">Set up a battle</a><a href="/how-it-works">How it works, and why it’s fair</a></footer>
+</body>
+</html>

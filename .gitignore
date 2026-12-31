@@ -1,0 +1,8 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+local.settings.json
+.azurite/
+__azurite*
+.DS_Store

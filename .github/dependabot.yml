@@ -1,0 +1,26 @@
+# Updates wait before they're proposed, so a hijacked release has time to be
+# noticed. Security fixes don't wait. (DevPartners agent-kit ADR-0017)
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories: ["/", "/api"]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+      semver-minor-days: 7
+      semver-patch-days: 3
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]

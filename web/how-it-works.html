@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="text-scale" content="scale">
+<title>How it works, and why it’s fair</title>
+<meta name="description" content="How battles are drawn, how to check one, and what is stored.">
+<meta name="theme-color" content="#101418">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/anybody-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/app.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main content</a>
+
+<header class="bar"><a class="brand" href="/">Chooser</a></header>
+<main id="main" class="page narrow" tabindex="-1">
+<h1>How it works, and why it’s fair</h1>
+<h2>The battle</h2>
+<p>Each pick chooses one name at random, and every name has the same chance every time. The first name to be picked the agreed number of times wins. How close it was, or who led along the way, makes no difference to anyone’s chances.</p>
+<p>The chance of winning shown during a battle is worked out from the scores alone. It never looks at the draw, so it can’t give the result away. Streaks don’t count either: every pick is still equally likely to be anyone.</p>
+<h2>Nobody can change the result</h2>
+<p>When a battle is created, the server makes a long random number called the seed. The seed decides every pick. The server keeps it secret but publishes its <strong>fingerprint</strong> straight away, which also covers the watch code, the list of names and the winning score. Change any of those and the fingerprint no longer matches.</p>
+<p>The host can move the start time until six seconds before the start, but can’t see the result early, swap the names or redraw. Picks are sent out only as they happen.</p>
+<p>When it’s over the seed is published. Your browser then replays the whole draw itself and compares fingerprints. If you had the page open before the start, it also checks against the fingerprint it saw then.</p>
+<h2>What this doesn’t prove</h2>
+<p>The person who runs this website’s server could look up a seed before the start. And a host could run several battles in private and only show you one. So get the watch code before the battle starts: the fingerprint you see then can’t be changed later.</p>
+<h2>Check it yourself</h2>
+<p>You don’t have to trust the code on this page. With the seed, any programmer can redo the draw:</p>
+<ol>
+<li>The fingerprint is the SHA-256 of the JSON text <code>["choose-randomly/1", code, names, target, seed]</code>, with no spaces.</li>
+<li>Take HMAC-SHA256 of <code>block:0</code>, <code>block:1</code>, <code>block:2</code> and so on, with the seed’s 32 bytes as the key.</li>
+<li>Read each result as eight big-endian 32-bit numbers. Skip any number at or above the largest multiple of the number of names that fits in 2<sup>32</sup>. That keeps the odds exactly even.</li>
+<li>The remainder after dividing by the number of names is the position of the name picked, counting from 0.</li>
+</ol>
+<h2>What’s stored</h2>
+<p>The server stores what the host typed (the prize, the names and the timing), the seed, and a scrambled copy of the host’s key. There are no accounts, cookies or trackers. Anyone with the watch code can see the names. The host can remove a battle at any time, which erases the names, the prize and the seed.</p>
+<p>Nobody has to say who they are to watch. If you check in, everyone with the watch code can see the name you chose, whether you’re still there, your cheers and your chat messages. Names are taken on trust. All of that stops showing an hour after the battle ends. It’s deleted a day after the end, the next time someone visits the home page.</p>
+<p>Battles stop opening 90 days after they finish. They’re then erased the next time someone visits the home page.</p>
+<p>If you send a watch link in a message, the preview shows the prize and how many names are playing. It never shows the names or the winner.</p>
+<p>Your browser remembers your motion setting, the battles you host, and the fingerprints of battles you’ve opened. That stays on your device.</p>
+</main>
+<footer class="foot"><a href="/">Set up a battle</a><a href="/how-it-works">How it works, and why it’s fair</a></footer>
+</body>
+</html>
