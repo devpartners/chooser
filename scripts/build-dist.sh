@@ -61,7 +61,7 @@ fi
 printf '{"commit":"%s","builtAt":"%s"}\n' "$COMMIT" "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" > dist/api/src/build-info.json
 
 echo "==> Installing the API's production dependencies"
-npm ci --prefix dist/api --omit=dev --no-audit --no-fund --loglevel=error
+npm ci --prefix dist/api --omit=dev --ignore-scripts --no-audit --no-fund --loglevel=error
 
 echo "    Commit: $COMMIT"
 DURATION=$(( $(date +%s) - START_TIME ))

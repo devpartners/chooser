@@ -94,20 +94,29 @@ echo "    Subscription:   $SUBSCRIPTION"
 echo "    Resource group: $RESOURCE_GROUP ($LOCATION)"
 echo "    Static web app: $APP_NAME ($SKU)"
 
+GROUP_EXISTS="$(az group exists --subscription "$SUBSCRIPTION" --name "$RESOURCE_GROUP")"
+# A new budget has to start this month. One that exists keeps the start it has.
+BUDGET_START=""
+if [[ "$GROUP_EXISTS" == true ]]; then
+  BUDGET_START="$(az consumption budget list --subscription "$SUBSCRIPTION" --resource-group "$RESOURCE_GROUP" \
+    --query "[?name=='budget-famantics-chooser-prod'].timePeriod.startDate | [0]" --output tsv --only-show-errors)"
+fi
+BUDGET_START="${BUDGET_START:0:10}"
+BUDGET_START="${BUDGET_START:-$(date -u '+%Y-%m-01')}"
+
 # Passed as a file so the passcode never shows up in the process list.
 PARAMS="$(mktemp)"
 trap 'rm -f "$PARAMS"' EXIT
 # shellcheck disable=SC2016  # that's JavaScript, not shell
-APP_NAME="$APP_NAME" LOCATION="$LOCATION" SKU="$SKU" PASSCODE="$PASSCODE" node -e '
-  const { APP_NAME, LOCATION, SKU, PASSCODE } = process.env;
-  const values = { appName: APP_NAME, location: LOCATION, sku: SKU, hostPasscode: PASSCODE };
+APP_NAME="$APP_NAME" LOCATION="$LOCATION" SKU="$SKU" PASSCODE="$PASSCODE" BUDGET_START="$BUDGET_START" node -e '
+  const { APP_NAME, LOCATION, SKU, PASSCODE, BUDGET_START } = process.env;
+  const values = { appName: APP_NAME, location: LOCATION, sku: SKU, hostPasscode: PASSCODE, budgetStartDate: BUDGET_START };
   console.log(JSON.stringify({
     "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
     contentVersion: "1.0.0.0",
     parameters: Object.fromEntries(Object.entries(values).map(([k, value]) => [k, { value }])),
   }));' > "$PARAMS"
 
-GROUP_EXISTS="$(az group exists --subscription "$SUBSCRIPTION" --name "$RESOURCE_GROUP")"
 if [[ "$DRY_RUN" == true ]]; then
   if [[ "$GROUP_EXISTS" == true ]]; then
     echo "==> What would change (dry run)"

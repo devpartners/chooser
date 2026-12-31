@@ -20,8 +20,8 @@ param hostPasscode string
 @description('The resource group\'s owners get an email when a month\'s cost reaches this, in the billing currency.')
 param monthlyBudget int = 5
 
-@description('First day of the budget\'s first month. Azure won\'t let it change once the budget exists.')
-param budgetStartDate string = '2026-12-01'
+@description('First day of the budget\'s first month, yyyy-MM-01. scripts/provision-azure.sh works it out.')
+param budgetStartDate string
 
 var tags = {
   project: 'famantics-chooser'
