@@ -21,6 +21,12 @@ export const LIMITS = {
 const MIN_NOTICE_MS = 10_000;
 /** Picks go out this far ahead of time, to ride out slow polls. Never further. */
 const LOOKAHEAD_MS = 4_000;
+/**
+ * The start time is fixed this long before the start, so before any pick goes out.
+ * Otherwise a host could make many battles, read each one's opening picks, and move
+ * only a promising one to a later date. The extra 2 seconds cover a slow save.
+ */
+const START_FIXED_MS = LOOKAHEAD_MS + 2_000;
 /** Someone joining a huge battle late catches up in several replies, not one enormous one. */
 const MAX_PICKS_PER_REPLY = 50_000;
 /** Finished draws kept in memory, counted in picks. Anything dropped is simply drawn again. */
@@ -251,6 +257,10 @@ export function createApp({ store, now = Date.now, passcode = '', version = 'unk
     }
     if (body.action !== 'start' && body.action !== 'reschedule') throw invalid('action', 'Unknown action.');
     if (statusOf(event, at) !== 'scheduled') throw new ApiError(409, 'started', 'The battle has already started.');
+    if (at >= event.startAt - START_FIXED_MS) {
+      if (body.action === 'start') return { body: publicView(event, at) }; // It's about to.
+      throw new ApiError(409, 'starting', 'It’s about to start, so the time can’t be changed now.');
+    }
 
     event.startAt = body.action === 'start'
       ? Math.min(event.startAt, at + MIN_NOTICE_MS)

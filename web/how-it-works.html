@@ -23,7 +23,7 @@
 <p>The chance of winning shown during a battle is worked out from the scores alone. It never looks at the draw, so it can’t give the result away. Streaks don’t count either: every pick is still equally likely to be anyone.</p>
 <h2>Nobody can change the result</h2>
 <p>When a battle is created, the server makes a long random number called the seed. The seed decides every pick. The server keeps it secret but publishes its <strong>fingerprint</strong> straight away, which also covers the watch code, the list of names and the winning score. Change any of those and the fingerprint no longer matches.</p>
-<p>The host can move the start time, but can’t see the result early, swap the names or redraw. Picks are sent out only as they happen.</p>
+<p>The host can move the start time until six seconds before the start, but can’t see the result early, swap the names or redraw. Picks are sent out only as they happen.</p>
 <p>When it’s over the seed is published. Your browser then replays the whole draw itself and compares fingerprints. If you had the page open before the start, it also checks against the fingerprint it saw then.</p>
 <h2>What this doesn’t prove</h2>
 <p>The person who runs this website’s server could look up a seed before the start. And a host could run several battles in private and only show you one. So get the watch code before the battle starts: the fingerprint you see then can’t be changed later.</p>

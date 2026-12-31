@@ -127,6 +127,24 @@ test('rescheduling keeps the sealed draw, and is refused once it has started', a
   assert.equal((await host({ action: 'reschedule', startAt: '2027-02-01T00:00:00Z' })).status, 409);
 });
 
+test('nobody can see a pick and still move the start', async () => {
+  const { create, call, clock } = setup();
+  const { code, hostKey, startAt } = (await create()).body;
+  const host = (body) => call('POST events/{code}/host', { code, body, headers: { 'x-host-key': hostKey } });
+  const move = () => host({ action: 'reschedule', startAt: new Date(startAt + 3_600_000).toISOString() });
+  const picks = async () => (await call('GET events/{code}/picks', { code })).body.picks.length;
+
+  for (clock.now = startAt - 6_000; clock.now < startAt; clock.now += 100) assert.equal((await move()).status, 409);
+  clock.now = startAt - 1;
+  assert.ok(await picks() > 0, 'picks do go out before the start');
+  const start = await host({ action: 'start' });
+  assert.deepEqual([start.status, start.body.startAt], [200, startAt], 'starting now changes nothing this late');
+
+  clock.now = startAt - 6_001;
+  assert.equal(await picks(), 0);
+  assert.equal((await move()).status, 200);
+});
+
 test('removing erases the names, and viewers are told', async () => {
   const { create, call, store } = setup();
   const { code, hostKey } = (await create()).body;
