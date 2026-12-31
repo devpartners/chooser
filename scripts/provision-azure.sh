@@ -12,12 +12,13 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+# shellcheck source=lib/clock.sh
 source "$SCRIPT_DIR/lib/clock.sh"
 
 SUBSCRIPTION="${AZURE_SUBSCRIPTION_ID:-}"
-RESOURCE_GROUP="rg-choose-randomly"
+RESOURCE_GROUP="rg-famantics-chooser-prod"
 LOCATION="eastus2"
-APP_NAME="choose-randomly"
+APP_NAME="stapp-famantics-chooser-prod"
 SKU="Free"
 PASSCODE="${HOST_PASSCODE:-}"
 OPEN=false
@@ -27,7 +28,7 @@ usage() {
   cat <<USAGE
 Usage: $(basename "$0") --subscription <id> (--passcode <secret> | --open) [options]
 
-Create or update the Azure resources: a static web app and a storage table.
+Create or update the Azure resources: a static web app, a storage table and a budget.
 Lifecycle: rare — run once per environment; idempotent, safe to re-run.
 
 Options:
@@ -113,7 +114,7 @@ if [[ "$DRY_RUN" == true ]]; then
     az deployment group what-if --subscription "$SUBSCRIPTION" --resource-group "$RESOURCE_GROUP" \
       --template-file "$REPO_ROOT/infra/main.bicep" --parameters "@$PARAMS"
   else
-    echo "==> Dry run: would create resource group $RESOURCE_GROUP, then a static web app and a storage account in it"
+    echo "==> Dry run: would create resource group $RESOURCE_GROUP, then a static web app, a storage account and a budget in it"
     az bicep build --file "$REPO_ROOT/infra/main.bicep" --stdout >/dev/null
     echo "    The template compiles. Nothing was created."
   fi
@@ -127,10 +128,10 @@ fi
 
 echo "==> Creating or updating resources"
 URL="$(az deployment group create --subscription "$SUBSCRIPTION" --resource-group "$RESOURCE_GROUP" \
-  --name choose-randomly --template-file "$REPO_ROOT/infra/main.bicep" --parameters "@$PARAMS" \
+  --name chooser --template-file "$REPO_ROOT/infra/main.bicep" --parameters "@$PARAMS" \
   --query properties.outputs.siteUrl.value --output tsv --only-show-errors)"
 
 echo "    Site: $URL (empty until you deploy)"
-echo "    Next: ./scripts/deploy-azure.sh --subscription '$SUBSCRIPTION' --resource-group '$RESOURCE_GROUP' --name '$APP_NAME'"
+echo "    Next: the web address and GitHub sign-in, in docs/operations.md. After that, pushing to main deploys."
 DURATION=$(( $(date +%s) - START_TIME ))
 echo "🏁 clock stopped (took $(format_duration "$DURATION"), ended $(date '+%H:%M:%S'))"

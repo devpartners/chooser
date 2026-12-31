@@ -5,7 +5,7 @@ export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
   // Most of a battle test is waiting for the clock, so these overlap well.
-  workers: 8,
+  workers: process.env.CI ? 4 : 8,
   timeout: 90_000,
   reporter: 'list',
   use: { baseURL: `http://localhost:${PORT}` },

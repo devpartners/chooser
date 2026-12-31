@@ -101,8 +101,8 @@ export function calendarButton(event, url) {
     onclick() {
       const stamp = (ms) => new Date(ms).toISOString().replace(/[-:]|\.\d+/g, '');
       const escape = (s) => s.replace(/[\\;,]/g, '\\$&');
-      const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//choose-randomly//EN', 'BEGIN:VEVENT',
-        `UID:${event.code}@choose-randomly`, `DTSTAMP:${stamp(Date.now())}`,
+      const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Chooser//EN', 'BEGIN:VEVENT',
+        `UID:${event.code}@chooser.famantics.com`, `DTSTAMP:${stamp(Date.now())}`,
         `DTSTART:${stamp(event.startAt)}`, `DTEND:${stamp(event.startAt + event.durationMs)}`,
         `SUMMARY:${escape(`Battle for ${event.title}`)}`, `DESCRIPTION:${escape(`Watch: ${url}`)}`, `URL:${url}`,
         'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Starting soon', 'TRIGGER:-PT5M', 'END:VALARM',

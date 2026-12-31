@@ -1,9 +1,9 @@
-// Everything Choose Randomly needs: a static web app (site + API) and a table.
+// Everything Chooser needs: a static web app (site + API), a table, and a budget.
 
 @description('Used to name the resources. Lowercase letters, digits and hyphens.')
 @minLength(3)
-@maxLength(24)
-param appName string = 'choose-randomly'
+@maxLength(40)
+param appName string = 'stapp-famantics-chooser-prod'
 
 @description('Static Web Apps is offered in a handful of regions. The site itself is served worldwide.')
 @allowed(['centralus', 'eastus2', 'westus2', 'westeurope', 'eastasia'])
@@ -17,7 +17,18 @@ param sku string = 'Free'
 @description('People must enter this to create a battle. Leave empty to let anyone create one.')
 param hostPasscode string
 
-var tags = { app: appName }
+@description('The resource group\'s owners get an email when a month\'s cost reaches this, in the billing currency.')
+param monthlyBudget int = 5
+
+@description('First day of the budget\'s first month. Azure won\'t let it change once the budget exists.')
+param budgetStartDate string = '2026-12-01'
+
+var tags = {
+  project: 'famantics-chooser'
+  env: 'prod'
+  'managed-by': 'bicep'
+  repo: 'devpartners/chooser'
+}
 
 resource storage 'Microsoft.Storage/storageAccounts@2024-01-01' = {
   name: 'st${uniqueString(resourceGroup().id, appName)}'
@@ -52,6 +63,27 @@ resource site 'Microsoft.Web/staticSites@2024-04-01' = {
     properties: {
       STORAGE_CONNECTION_STRING: 'DefaultEndpointsProtocol=https;AccountName=${storage.name};AccountKey=${storage.listKeys().keys[0].value};EndpointSuffix=${environment().suffixes.storage}'
       HOST_PASSCODE: hostPasscode
+    }
+  }
+}
+
+// Anyone can create battles, so storage use isn't in our hands (ADR-0001).
+resource budget 'Microsoft.Consumption/budgets@2024-08-01' = {
+  name: 'budget-famantics-chooser-prod'
+  properties: {
+    category: 'Cost'
+    amount: monthlyBudget
+    timeGrain: 'Monthly'
+    timePeriod: { startDate: budgetStartDate }
+    notifications: {
+      reached: {
+        enabled: true
+        operator: 'GreaterThanOrEqualTo'
+        threshold: 100
+        thresholdType: 'Actual'
+        contactEmails: []
+        contactRoles: ['Owner']
+      }
     }
   }
 }

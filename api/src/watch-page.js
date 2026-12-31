@@ -29,7 +29,7 @@ export function renderWatchPage(html, { url, event, status }) {
     : 'Names, drawn at random until one has been picked enough times to win.';
   const tags = [
     ['property', 'og:type', 'website'],
-    ['property', 'og:site_name', 'Choose Randomly'],
+    ['property', 'og:site_name', 'Chooser'],
     ['property', 'og:title', title],
     ['property', 'og:description', description],
     ...(url ? [

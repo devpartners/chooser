@@ -3,6 +3,7 @@
 // that was published before it started. Keep it dependency-free, and never
 // change the behaviour of an existing version: old battles must still verify.
 
+// The app's first name. It's part of every published fingerprint, so it stays.
 export const DRAW_VERSION = 'choose-randomly/1';
 
 const encoder = new TextEncoder();

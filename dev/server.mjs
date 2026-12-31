@@ -61,4 +61,4 @@ createServer(async (request, response) => {
     console.error(error);
     response.writeHead(500).end('Server error');
   }
-}).listen(port, () => console.log(`Choose Randomly is at http://localhost:${port}`));
+}).listen(port, () => console.log(`Chooser is at http://localhost:${port}`));

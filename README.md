@@ -1,4 +1,6 @@
-# Choose Randomly
+# Chooser
+
+Choose a winner. Be transparent. Keep it fun. **<https://chooser.famantics.com>**
 
 A random pick people can watch. Add some names, choose a start time and share a
 watch code. Names are drawn at random until one of them has been picked, say,
@@ -26,23 +28,18 @@ routes or headers.
 
 The dev server keeps battles in memory, so restarting it clears them.
 
-## Put it on Azure
+## Deploy it
 
-It runs on Azure Static Web Apps (the site and its API) and one Table Storage table.
+Push to `main`. GitHub Actions runs every test, publishes the site, then checks
+that it's live. Pull requests run the same tests without publishing.
 
-```sh
-az login
+It runs on Azure Static Web Apps (the site and its API) and one Table Storage
+table. Undoing a release, first-time setup and where to look when something is
+wrong are in [docs/operations.md](docs/operations.md).
 
-# Once. Add --dry-run to see what it would create.
-HOST_PASSCODE='something long' ./scripts/provision-azure.sh --subscription <id>
-
-# Every release. Tests, builds, publishes, then checks the live site.
-./scripts/deploy-azure.sh --subscription <id>
-```
-
-- **Who can create battles.** You choose: a passcode, or `--open` for anyone who
-  finds the site. Watching never needs a passcode. Wrong guesses aren't limited,
-  so make the passcode long.
+- **Who can create battles.** Anyone
+  ([ADR-0001](docs/decisions/0001-let-anyone-create-a-battle.md)). A host
+  passcode is built in but switched off. Watching never needs one.
 - **Search engines** are asked not to list any page.
 - **Cost.** The Free plan covers the site and API (100 GB of traffic a month).
   Storage is billed by use: one small row per battle, check-in and
@@ -89,6 +86,8 @@ of a battle loses nothing.
 | `web/js/results.js`, `chart.js` | Results, replay and race chart |
 | `web/staticwebapp.config.json` | Routes and security headers |
 | `infra/main.bicep` | Azure resources |
+| `.github/workflows/ci.yml` | Tests and deployment |
+| `docs/decisions/` | Why things are the way they are |
 
 ## Accessibility
 
