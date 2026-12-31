@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # scripts/lib/clock.sh — sourced, not executed; defines functions only.
 # format_duration <total_seconds> -> "9m 57s", "1h 04m 12s", "42s"
 format_duration() {

@@ -11,8 +11,20 @@ async function createBattle(request, over = {}) {
 
 /** WCAG 2.2 A and AA, plus axe's best practices, plus no sideways scrolling. */
 async function expectAccessible(page, where) {
+  // Cheers and messages fade in and out as they drift. Scan them fully shown, not at whatever moment this lands on.
+  const holdDrifting = (hold) => page.evaluate((held) => {
+    for (const chip of document.querySelectorAll('.cheer')) {
+      for (const drift of chip.getAnimations()) {
+        if (!held) { drift.play(); continue; }
+        drift.pause();
+        drift.currentTime = drift.effect.getComputedTiming().endTime / 2;
+      }
+    }
+  }, hold);
+  await holdDrifting(true);
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
   expect(violations.map((v) => `${where}: ${v.id} – ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([]);
+  await holdDrifting(false);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow, `${where} scrolls sideways`).toBeLessThanOrEqual(0);
 }
