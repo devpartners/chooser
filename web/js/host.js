@@ -14,13 +14,21 @@ function forget() {
   store.set('hosting', store.get('hosting', []).filter((b) => b.code !== code));
 }
 
+/** Keeps the home page's list of battles you're hosting in step with this one. */
+function remember() {
+  const { title, startAt } = event;
+  const list = store.get('hosting', []);
+  store.set('hosting', list.some((b) => b.code === code)
+    ? list.map((b) => (b.code === code ? { ...b, title, startAt } : b))
+    : [{ code, key, title, startAt }, ...list]);
+}
+
 function fail(title, detail) {
   clearInterval(ticker);
   main.replaceChildren(h('h1', {}, title), h('p', { class: 'lede' }, detail), h('a', { class: 'button', href: '/' }, 'Set up a battle'));
 }
 
-async function act(body, button, done) {
-  const error = $('#host-error');
+async function act(body, button, done, error = $('#host-error')) {
   error.textContent = '';
   button.setAttribute('aria-disabled', 'true');
   try {
@@ -31,6 +39,15 @@ async function act(body, button, done) {
   } finally {
     button.removeAttribute('aria-disabled');
   }
+}
+
+/** Shows a change the server has accepted. */
+function changed(next, news) {
+  event = next;
+  remember();
+  render();
+  announce(news);
+  main.focus();
 }
 
 /** Who has checked in, and which of the names in the battle haven't. */
@@ -63,6 +80,9 @@ function render() {
 
   const local = new Date(event.startAt - new Date(event.startAt).getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
   const when = h('input', { type: 'datetime-local', id: 'new-time', value: local });
+  const title = h('input', { id: 'new-title', value: event.title, maxLength: 80, autocomplete: 'off', 'aria-describedby': 'new-title-hint new-title-error',
+    oninput: () => { title.removeAttribute('aria-invalid'); titleError.textContent = ''; } });
+  const titleError = h('span', { class: 'error', id: 'new-title-error', role: 'alert' });
   const confirm = h('dialog', { 'aria-labelledby': 'remove-title' },
     h('h2', { id: 'remove-title' }, 'Remove this battle?'),
     h('p', {}, 'The names, the prize and the results are erased for good. Anyone who opens the link will see that you removed it.'),
@@ -93,18 +113,30 @@ function render() {
     waiting && h('section', { id: 'timing' },
       h('h2', {}, 'Change the timing'),
       h('p', {}, 'The draw is already sealed. Changing the time doesn’t change the result, and nobody can see it early, including you.'),
-      h('div', { class: 'row' }, h('button', { type: 'button', class: 'button', onclick: (e) => act({ action: 'start' }, e.currentTarget, (next) => {
-        event = next; render(); announce('Starting in 10 seconds'); $('#main').focus();
-      }) }, 'Start in 10 seconds')),
+      h('div', { class: 'row' }, h('button', { type: 'button', class: 'button', onclick: (e) => act({ action: 'start' }, e.currentTarget, (next) => changed(next, 'Starting in 10 seconds')) }, 'Start in 10 seconds')),
       h('form', { class: 'field', onsubmit: (e) => {
         e.preventDefault();
         const at = new Date(when.value);
         if (Number.isNaN(+at)) { $('#host-error').textContent = 'Choose a start date and time.'; when.focus(); return; }
-        act({ action: 'reschedule', startAt: at.toISOString() }, e.submitter ?? when, (next) => { event = next; render(); announce(`Moved to ${formatWhen(next.startAt)}`); $('#main').focus(); });
+        act({ action: 'reschedule', startAt: at.toISOString() }, e.submitter ?? when, (next) => changed(next, `Moved to ${formatWhen(next.startAt)}`));
       } }, h('label', { for: 'new-time' }, 'Or move it to'), when, h('div', {}, h('button', { class: 'button quiet' }, 'Save new time')))),
+    waiting && h('section', {},
+      h('h2', {}, 'Change the title'),
+      h('form', { class: 'field', novalidate: '', onsubmit: (e) => {
+        e.preventDefault();
+        if (!title.value.trim()) {
+          titleError.textContent = 'Say what they’re playing for.';
+          title.setAttribute('aria-invalid', 'true');
+          title.focus();
+          return;
+        }
+        act({ action: 'rename', title: title.value }, e.submitter ?? title, (next) => changed(next, `The title is now ${next.title}`), titleError);
+      } }, h('label', { for: 'new-title' }, 'What are they playing for?'),
+      h('span', { class: 'hint', id: 'new-title-hint' }, 'The link and the draw stay the same. Messages you’ve already sent may still show the old title.'),
+      title, titleError, h('div', {}, h('button', { class: 'button quiet' }, 'Save new title')))),
     h('section', {},
       h('h2', {}, 'Keep this page to yourself'),
-      h('p', {}, 'Anyone with the address of this page can move or remove the battle. This browser remembers it, so you’ll find it again on the home page. To manage the battle from another device, copy the host link.'),
+      h('p', {}, 'Anyone with the address of this page can change or remove the battle. This browser remembers it, so you’ll find it again on the home page. To manage the battle from another device, copy the host link.'),
       h('div', { class: 'row' },
         h('button', { type: 'button', class: 'button quiet', onclick: (e) => copyText(location.href, e.currentTarget) }, 'Copy host link'),
         h('button', { type: 'button', class: 'button danger', onclick: () => confirm.showModal() }, 'Remove battle'))),
@@ -129,9 +161,7 @@ else {
     showPeople();
     render();
     followCrowd();
-    if (!store.get('hosting', []).some((b) => b.code === code)) {
-      store.set('hosting', [{ code, key, title: event.title, startAt: event.startAt }, ...store.get('hosting', [])]);
-    }
+    remember();
   } catch (error) {
     if (error.code === 'removed' || error.code === 'not_found') forget();
     fail('Can’t open this battle', error.message);

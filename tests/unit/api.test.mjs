@@ -127,6 +127,35 @@ test('rescheduling keeps the sealed draw, and is refused once it has started', a
   assert.equal((await host({ action: 'reschedule', startAt: '2027-02-01T00:00:00Z' })).status, 409);
 });
 
+test('a new title keeps the link, the time and the sealed draw', async () => {
+  const { create, call, clock, store } = setup();
+  const made = (await create()).body;
+  const { code, hostKey, startAt } = made;
+  const before = await store.get(code);
+  const rename = (title, key = hostKey) => call('POST events/{code}/host', { code, body: { action: 'rename', title }, headers: { 'x-host-key': key } });
+
+  assert.equal((await rename('Mine now', 'wrong')).status, 403);
+  for (const bad of [undefined, '', '  ', 'x'.repeat(81)]) {
+    const { status, body } = await rename(bad);
+    assert.deepEqual([status, body.field], [400, 'title']);
+  }
+  assert.deepEqual(await store.get(code), before, 'a refused title changes nothing');
+
+  const renamed = await rename('  Patriots tickets   week 18 vs. Dolphins ');
+  assert.equal(renamed.status, 200);
+  assert.equal(renamed.body.title, 'Patriots tickets week 18 vs. Dolphins');
+  assert.ok(!renamed.raw.includes(before.seed));
+  assert.deepEqual(await store.get(code), { ...before, title: renamed.body.title }, 'only the title changes');
+  assert.match((await call('GET watch', { headers: { 'x-ms-original-url': `https://example.com/w/${code}` } })).raw, /og:title" content="Patriots tickets week 18 vs. Dolphins: watch/);
+
+  clock.now = startAt - 6_001;
+  assert.equal((await rename('Just in time')).status, 200);
+  for (clock.now of [startAt - 6_000, startAt - 1, startAt, startAt + 60_000]) assert.equal((await rename('Too late')).status, 409);
+  const over = (await call('GET events/{code}', { code })).body;
+  assert.equal(over.title, 'Just in time');
+  assert.equal(await fingerprint(over), made.fingerprint, 'the draw still checks out');
+});
+
 test('nobody can see a pick and still move the start', async () => {
   const { create, call, clock } = setup();
   const { code, hostKey, startAt } = (await create()).body;

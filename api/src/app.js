@@ -79,6 +79,13 @@ const cleanText = (raw) =>
     .replace(/[\p{Cc}\u202A-\u202E\u2066-\u2069]/gu, ' ')
     .replace(/\s+/gu, ' ').trim();
 
+function readTitle(raw) {
+  const title = cleanText(raw);
+  if (!title) throw invalid('title', 'Say what they’re playing for.');
+  if ([...title].length > LIMITS.titleLength) throw invalid('title', `Keep this to ${LIMITS.titleLength} characters.`);
+  return title;
+}
+
 function readChoices(raw) {
   if (!Array.isArray(raw)) throw invalid('choices', 'Add at least 2 names.');
   const choices = raw.map(cleanText).filter(Boolean);
@@ -181,9 +188,7 @@ export function createApp({ store, now = Date.now, passcode = '', version = 'unk
       throw new ApiError(401, 'passcode', message, 'passcode');
     }
     const at = now();
-    const title = cleanText(body.title);
-    if (!title) throw invalid('title', 'Say what they’re playing for.');
-    if ([...title].length > LIMITS.titleLength) throw invalid('title', `Keep this to ${LIMITS.titleLength} characters.`);
+    const title = readTitle(body.title);
     const choices = readChoices(body.choices);
     const { target, durationSeconds } = body;
     if (!Number.isInteger(target) || target < LIMITS.minTarget || target > LIMITS.maxTarget) {
@@ -255,16 +260,16 @@ export function createApp({ store, now = Date.now, passcode = '', version = 'unk
       crowds.delete(event.code);
       return { body: { code: event.code, status: 'removed' } };
     }
-    if (body.action !== 'start' && body.action !== 'reschedule') throw invalid('action', 'Unknown action.');
+    if (!['start', 'reschedule', 'rename'].includes(body.action)) throw invalid('action', 'Unknown action.');
     if (statusOf(event, at) !== 'scheduled') throw new ApiError(409, 'started', 'The battle has already started.');
     if (at >= event.startAt - START_FIXED_MS) {
       if (body.action === 'start') return { body: publicView(event, at) }; // It's about to.
-      throw new ApiError(409, 'starting', 'It’s about to start, so the time can’t be changed now.');
+      throw new ApiError(409, 'starting', 'It’s about to start, so it can’t be changed now.');
     }
 
-    event.startAt = body.action === 'start'
-      ? Math.min(event.startAt, at + MIN_NOTICE_MS)
-      : readStart(body, at);
+    // The fingerprint doesn't cover the title, so a new one leaves the draw as it was.
+    if (body.action === 'rename') event.title = readTitle(body.title);
+    else event.startAt = body.action === 'start' ? Math.min(event.startAt, at + MIN_NOTICE_MS) : readStart(body, at);
     event.deleteAfter = deleteAfter(event);
     await store.replace(event);
     return { body: publicView(event, at) };
