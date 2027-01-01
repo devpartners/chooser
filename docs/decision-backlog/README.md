@@ -11,6 +11,7 @@ here is decided. Decisions are in [`../decisions/`](../decisions/README.md).
 
 | Item | Question |
 |---|---|
+| [change-names-before-the-start](change-names-before-the-start.md) | Should a host be able to fix names and add people until a cutoff? |
 | [know-when-the-site-is-down](know-when-the-site-is-down.md) | How should we find out that the site is down? |
 
 ## Closing one out
