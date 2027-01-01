@@ -2,8 +2,19 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Race, Commentator, analyse, formatChance, ordinal, parseNames, winChances } from '../../web/js/race.js';
 import { drawPicks, pickTimes } from '../../api/src/shared/draw.js';
+import { SAMPLE_NAMES, sampleNames } from '../../web/js/sample-names.js';
 
 const run = (picks, count, target) => { const r = new Race(count, target); picks.forEach((p) => r.apply(p)); return r; };
+
+test('sample names: the right number, no repeats, and everyone gets a turn', () => {
+  const seen = new Set();
+  for (let i = 0; i < 300; i++) {
+    const names = sampleNames(5);
+    assert.equal(new Set(names).size, 5);
+    for (const name of names) seen.add(name);
+  }
+  assert.deepEqual([...seen].sort(), [...SAMPLE_NAMES].sort());
+});
 
 test('ranking: ties share a rank, and whoever got there first is listed first', () => {
   const race = run([1, 0, 2, 2, 0, 3], 5, 10); // 0:2 1:1 2:2 3:1 4:0
