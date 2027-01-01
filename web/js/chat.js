@@ -1,10 +1,13 @@
-import { h, paint, store } from './ui.js';
+import { serverNow } from './api.js';
+import { formatAgo } from './race.js';
+import { formatWhen, h, paint, store } from './ui.js';
 
 /** The chat panel. crowd.js does the talking to the server. */
 export class Chat {
   constructor(names, { say, checkIn, onToggle }) {
     Object.assign(this, { names, onToggle });
     this.seen = new Set();
+    this.times = []; // [when it was sent, its label]
     this.unread = 0;
     this.shown = store.get('chat', true);
 
@@ -60,19 +63,35 @@ export class Chat {
     }
   }
 
+  /** Changes the log and keeps the newest message in view, unless someone has scrolled back to read. */
+  update(change) {
+    const atEnd = this.log.scrollHeight - this.log.scrollTop - this.log.clientHeight < 40;
+    change();
+    if (atEnd) this.log.scrollTop = this.log.scrollHeight;
+  }
+
+  /** Brings every "3m ago" up to date. */
+  showAges() {
+    const now = serverNow();
+    const due = this.times.map(([at, label]) => [label, formatAgo(now - at)]).filter(([label, text]) => label.textContent !== text);
+    if (due.length) this.update(() => { for (const [label, text] of due) label.textContent = text; });
+  }
+
   /** Adds what's new, and returns it. */
   receive(messages) {
     const fresh = messages.filter(({ id }) => !this.seen.has(id));
     if (fresh.length) {
       this.empty.remove();
-      const atEnd = this.log.scrollHeight - this.log.scrollTop - this.log.clientHeight < 40;
-      for (const { id, name, text } of fresh) {
-        this.seen.add(id);
-        const player = this.names.indexOf(name);
-        this.log.append(h('p', {}, player >= 0 && paint(h('span', { class: 'swatch', 'aria-hidden': 'true' }), player), h('b', {}, `${name}: `), text));
-      }
-      // Don't drag someone away from what they've scrolled back to read.
-      if (atEnd) this.log.scrollTop = this.log.scrollHeight;
+      this.update(() => {
+        for (const { id, name, text, at } of fresh) {
+          this.seen.add(id);
+          const player = this.names.indexOf(name);
+          // Its own "off", or the log would have every change of label read out.
+          const label = h('time', { dateTime: new Date(at).toISOString(), title: formatWhen(at), 'aria-live': 'off' }, formatAgo(serverNow() - at));
+          this.times.push([at, label]);
+          this.log.append(h('p', {}, player >= 0 && paint(h('span', { class: 'swatch', 'aria-hidden': 'true' }), player), h('b', {}, `${name}: `), text, ' ', label));
+        }
+      });
       if (this.loaded && !this.shown) { this.unread += fresh.length; this.render(); }
     }
     const news = this.loaded ? fresh : [];

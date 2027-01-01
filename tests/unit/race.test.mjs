@@ -1,10 +1,19 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Race, Commentator, analyse, formatChance, ordinal, parseNames, winChances } from '../../web/js/race.js';
+import { Race, Commentator, analyse, formatAgo, formatChance, ordinal, parseNames, winChances } from '../../web/js/race.js';
 import { drawPicks, pickTimes } from '../../api/src/shared/draw.js';
 import { SAMPLE_NAMES, sampleNames } from '../../web/js/sample-names.js';
 
 const run = (picks, count, target) => { const r = new Race(count, target); picks.forEach((p) => r.apply(p)); return r; };
+
+test('how long ago: quiet for a minute, then minutes, hours and days', () => {
+  const minute = 60_000; const hour = 60 * minute; const day = 24 * hour;
+  const cases = [
+    [-5_000, ''], [0, ''], [minute - 1, ''], [minute, '1m ago'], [3.9 * minute, '3m ago'], [hour - 1, '59m ago'],
+    [hour, '1h ago'], [day - 1, '23h ago'], [day, '1d ago'], [40 * day, '40d ago'],
+  ];
+  for (const [ms, text] of cases) assert.equal(formatAgo(ms), text, String(ms));
+});
 
 test('sample names: the right number, in order, and everyone gets a turn', () => {
   const seen = new Set();

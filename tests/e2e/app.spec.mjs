@@ -309,6 +309,30 @@ test('chat: messages reach everyone, with names, and float over the board', asyn
   await second.close();
 });
 
+test('chat: older messages say how long ago they were sent, and keep up', async ({ page, request }) => {
+  const event = await createBattle(request, { startInSeconds: 600 });
+  const now = Date.now();
+  const old = [['Dana', 26 * 3600, '1d ago'], ['Bill', 2.5 * 3600, '2h ago'], ['Emily', 200, '3m ago']];
+  // Long enough to fill the panel, in many lengths, so some wrap when their label appears.
+  const recent = Array.from({ length: 30 }, (_, i) => ['Wayne', 50, 'blah '.repeat(i + 1).trim()]);
+  const messages = [...old.map(([name, age]) => [name, age, 'Hello']), ...recent].map(([name, age, text], i) => ({ id: `m-${i}`, name, text, at: now - age * 1000 }));
+  await page.route('**/crowd?*', (route) => route.fulfill({ json: { people: [], cheers: [], messages } }));
+  await page.goto(`/w/${event.code}`);
+
+  const log = page.getByRole('log', { name: 'Messages' });
+  for (const [name, , label] of old) await expect(log.locator('p', { hasText: `${name}: ` })).toHaveText(`${name}: Hello ${label}`);
+  const newest = log.locator('p').last().locator('time');
+  await expect(newest).toBeEmpty();
+  await expect(newest).toHaveAttribute('title', /\d:\d\d/);
+  await expect(log).toHaveAttribute('aria-live', 'polite');
+  await expect(newest).toHaveAttribute('aria-live', 'off');
+
+  await expect(newest).toHaveText('1m ago', { timeout: 20_000 });
+  const below = await log.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight);
+  expect(below, 'the newest message is still in view').toBeLessThanOrEqual(1);
+  await expectAccessible(page, 'chat with times');
+});
+
 test('with less motion, a cheer sits still; and a broken crowd never stops the battle', async ({ page, request }) => {
   const event = await createBattle(request);
   await page.emulateMedia({ reducedMotion: 'reduce' });

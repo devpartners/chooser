@@ -258,3 +258,12 @@ export function parseNames(text) {
   const parts = lines.length === 1 ? lines[0].split(/[,;\t]/) : lines;
   return parts.map((s) => s.trim().replace(/\s+/g, ' ')).filter(Boolean);
 }
+
+/** "3m ago", "2h ago" or "4d ago". Nothing for the first minute, when it's just clutter. */
+export function formatAgo(ms) {
+  const minutes = Math.floor(ms / 60_000);
+  if (minutes < 1) return '';
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  return hours < 24 ? `${hours}h ago` : `${Math.floor(hours / 24)}d ago`;
+}
