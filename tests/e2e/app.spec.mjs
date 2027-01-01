@@ -362,6 +362,22 @@ test('a sample photo sits beside its name, and never beside a name someone typed
   await expect(photo).toHaveCount(0);
 });
 
+test('the host page never shows a stray "false", before or after the start', async ({ page, request }) => {
+  const battle = await createBattle(request, { startInSeconds: 10 });
+  await page.goto(`/host#${battle.code}.${battle.hostKey}`);
+  const here = page.locator('.facts dt', { hasText: 'Who’s here' }).locator('+ dd');
+  await expect(here).toHaveText('Nobody has checked in yet');
+  await expect(page.locator('#main')).not.toContainText(/false|undefined|null/);
+  await expect(page.getByText('Change the timing')).toBeVisible();
+
+  await expect(async () => {
+    await page.reload();
+    await expect(page.getByText('Same link, now with the results')).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 40_000 });
+  await expect(page.getByText('Change the timing')).toHaveCount(0);
+  await expect(page.locator('#main')).not.toContainText(/false|undefined|null/);
+});
+
 test('every footer links to the source code', async ({ page }) => {
   for (const path of ['/', '/how-it-works', '/host', '/404.html']) {
     await page.goto(path);

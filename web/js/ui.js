@@ -1,3 +1,6 @@
+/** What's left once anything false or missing is dropped, so `condition && element` works. */
+const real = (children) => children.flat().filter((c) => c !== null && c !== undefined && c !== false);
+
 /** Build an element. Text always goes in as text nodes, never as HTML. */
 export function h(tag, props = {}, ...children) {
   const el = document.createElement(tag);
@@ -8,9 +11,11 @@ export function h(tag, props = {}, ...children) {
     else if (key in el && !key.startsWith('aria')) el[key] = value;
     else el.setAttribute(key, value === true ? '' : value);
   }
-  el.append(...children.flat().filter((c) => c !== null && c !== undefined && c !== false));
+  el.append(...real(children));
   return el;
 }
+/** Replace everything inside an element. replaceChildren on its own would print "false". */
+export const fill = (el, ...children) => el.replaceChildren(...real(children));
 export const vh = (text) => h('span', { class: 'visually-hidden' }, text);
 export const $ = (selector, root = document) => root.querySelector(selector);
 
