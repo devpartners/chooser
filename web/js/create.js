@@ -2,6 +2,7 @@ import { api, ApiError } from './api.js';
 import { drawPicks, pickTimes, toHex } from './draw.js';
 import { Playback, ReplayClock } from './playback.js';
 import { num, parseNames } from './race.js';
+import { sampleNames } from './sample-names.js';
 import { sound } from './sound.js';
 import { Show } from './stage.js';
 import { $, announce, calm, cleanCode, count, formatCode, formatWhen, h, store } from './ui.js';
@@ -130,7 +131,7 @@ form.addEventListener('change', () => {
 });
 
 // ---- Practice board: shows the names as they're typed, and can run a mock battle
-const EXAMPLE = ['William', 'Monica', 'Danny', 'Sharon', 'Billy', 'Kevin', 'T.J.', 'Anjali'];
+const EXAMPLE = sampleNames(8); // as many as there are colours
 const PRACTICE_MS = 20_000;
 const call = $('#preview-call');
 const practice = $('#practice');

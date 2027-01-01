@@ -2,13 +2,13 @@
 // headers from staticwebapp.config.json, and runs the API in memory.
 //   npm run dev            http://localhost:4280, and /demo for a finished battle
 //   PORT=5000 HOST_PASSCODE=secret npm run dev
-import { randomInt } from 'node:crypto';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createApp } from '../api/src/app.js';
 import { memoryStore } from '../api/src/store-memory.js';
+import { sampleNames } from '../web/js/sample-names.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const web = join(root, 'web');
@@ -18,12 +18,10 @@ const store = memoryStore();
 const api = createApp({ store, passcode: process.env.HOST_PASSCODE ?? '', version: 'dev', commit: 'local' });
 
 // A battle that finished a few minutes ago, so the results page has something to show.
-// A random five each time: with more, a laptop has no room for every live stat.
-const names = ['William', 'Monica', 'Danny', 'Sharon', 'Billy', 'Kevin', 'T.J.', 'Anjali'];
-while (names.length > 5) names.splice(randomInt(names.length), 1);
+// Only five names: with more, a laptop has no room for every live stat.
 const past = createApp({ store, now: () => Date.now() - 600_000 });
 const demo = JSON.parse((await past.handle('POST events', { rawBody: JSON.stringify({
-  title: 'Patriots tickets', choices: names, target: 101, durationSeconds: 60, startInSeconds: 10,
+  title: 'Patriots tickets', choices: sampleNames(5), target: 101, durationSeconds: 60, startInSeconds: 10,
 }) })).body);
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json', '.txt': 'text/plain' };
