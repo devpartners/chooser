@@ -3,6 +3,7 @@ import { drawPicks, pickTimes, toHex } from './draw.js';
 import { Playback, ReplayClock } from './playback.js';
 import { num, parseNames } from './race.js';
 import { sampleNames } from './sample-names.js';
+import { SAMPLE_PHOTOS } from './sample-photos.js';
 import { sound } from './sound.js';
 import { Show } from './stage.js';
 import { $, announce, calm, cleanCode, count, formatCode, formatWhen, h, store } from './ui.js';
@@ -152,7 +153,8 @@ function refresh() {
   shownKey = key;
   stopPractice();
   show?.destroy();
-  show = new Show({ names: shown, target, call, quiet: true });
+  // Photos belong to the sample names, not to anyone a visitor types in.
+  show = new Show({ names: shown, target, call, quiet: true, photos: shown === EXAMPLE ? SAMPLE_PHOTOS : {} });
   $('#preview .row').before(show.board.el);
   call.textContent = names.length >= 2 ? `${names.length} names, first to ${num(target)}` : 'Add your names to see them here';
 }

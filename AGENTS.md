@@ -13,6 +13,8 @@ A random draw people watch live, at <https://chooser.famantics.com>. Start with
   Finished battles must still verify. The label `choose-randomly/1` is part of
   every published fingerprint, so it keeps the app's first name.
 - **Never send the seed, or picks that aren't due, before a battle ends.**
+- **Never commit a photo of a person.** Git history can't be taken back. Billy's
+  photo on the practice board is added on deploy ([how](docs/operations.md)).
 - **No trackers, cookies or third-party requests.** "How it works" promises this,
   and the content security policy enforces it. If what's stored changes, change
   that page too.

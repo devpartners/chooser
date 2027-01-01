@@ -10,7 +10,7 @@ const GAP = 4;
 
 /** One pane per name. The pane is also that name's progress bar. */
 export class Board {
-  constructor(names, target) {
+  constructor(names, target, photos = {}) {
     this.names = names;
     this.target = target;
     this.ringed = -1;
@@ -23,6 +23,8 @@ export class Board {
         rank: h('span', { class: 'pane-rank' }),
         poppedAt: -Infinity, shown: 0, stretch: 60,
       };
+      // Inside the name, so they pop together. Out of flow, so every name keeps its size.
+      if (Object.hasOwn(photos, name)) pane.name.append(h('img', { class: 'pane-photo', src: photos[name], alt: '' }));
       pane.box = h('span', { class: 'pane-namebox' }, pane.name);
       pane.el = paint(h('li', { class: 'pane' }, pane.fill,
         h('span', { class: 'pane-in' }, pane.box,
@@ -384,9 +386,9 @@ export class Stats {
 }
 
 export class Show {
-  constructor({ names, target, title, call, quiet = false }) {
+  constructor({ names, target, title, call, quiet = false, photos }) {
     Object.assign(this, { names, target, title, callEl: call, quiet });
-    this.board = new Board(names, target);
+    this.board = new Board(names, target, photos);
     this.leaderboard = new Leaderboard(names, target);
     this.stats = new Stats(names, target, this.leaderboard);
     this.restart();

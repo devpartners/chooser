@@ -23,6 +23,10 @@ Lifecycle: routine — safe to re-run; replaces dist/ each time.
 Options:
   -h, --help          Show this help
 
+Environment variables:
+  SAMPLE_PHOTO_BILLY  A small square JPEG in base64, shown beside Billy on the
+                      practice board. Without it, there's no photo.
+
 Examples:
   $(basename "$0")
 USAGE
@@ -49,6 +53,11 @@ mkdir -p dist/api
 cp -R api/src api/host.json api/package.json api/package-lock.json dist/api/
 # The browser runs the same draw code as the API.
 cp api/src/shared/draw.js dist/web/js/draw.js
+if [[ -n "${SAMPLE_PHOTO_BILLY:-}" ]]; then
+  [[ "$SAMPLE_PHOTO_BILLY" =~ ^/9j/[A-Za-z0-9+/]+=*$ ]] || { echo "Error: SAMPLE_PHOTO_BILLY isn't a JPEG in base64, on one line." >&2; exit 1; }
+  printf "export const SAMPLE_PHOTOS = { Billy: 'data:image/jpeg;base64,%s' };\n" "$SAMPLE_PHOTO_BILLY" > dist/web/js/sample-photos.js
+  echo "    With Billy's photo"
+fi
 # The API serves the watch page, with link-preview tags added.
 mkdir -p dist/api/src/web
 cp web/watch.html web/staticwebapp.config.json dist/api/src/web/

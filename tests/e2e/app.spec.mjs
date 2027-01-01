@@ -339,6 +339,29 @@ test('watch links carry a preview that points at a real picture', async ({ reque
   expect((await request.head(`/w/${code}`)).status()).toBe(200);
 });
 
+test('a sample photo sits beside its name, and never beside a name someone typed', async ({ page }) => {
+  // A plain square stands in for the photo, which is only added on deploy.
+  const square = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"><rect width="9" height="9" fill="red"/></svg>')}`;
+  await page.route('**/js/sample-names.js', (route) => route.fulfill({ contentType: 'text/javascript', body: "export const sampleNames = () => ['William', 'Monica', 'Pumpkin', 'Danny', 'Sharon', 'Billy', 'Kevin', 'Honey'];" }));
+  await page.route('**/js/sample-photos.js', (route) => route.fulfill({ contentType: 'text/javascript', body: `export const SAMPLE_PHOTOS = { Billy: ${JSON.stringify(square)} };` }));
+  await page.goto('/');
+  const photo = page.locator('.pane img');
+  await expect(photo).toHaveCount(1);
+  await expect(page.locator('.pane').filter({ has: page.locator('img') })).toContainText('Billy');
+  await page.getByRole('button', { name: 'Run a practice round' }).click();
+  await expect(page.locator('.pane-rank').last()).toHaveText(/\d/, { timeout: 15_000 });
+  await expect.poll(() => photo.evaluate((img) => {
+    const [own, pane, score] = [img, img.closest('.pane'), img.closest('.pane').querySelector('.pane-meta')].map((el) => el.getBoundingClientRect());
+    const lane = img.closest('.panes').dataset.shape === 'lane';
+    return own.width > 20 && own.top >= pane.top && own.bottom <= pane.bottom && own.right <= (lane ? score.left : pane.right);
+  })).toBe(true);
+  await expectAccessible(page, 'practice board with a photo');
+
+  await page.getByLabel('Who’s in?').fill('Billy\nWayne');
+  await expect(page.locator('.pane')).toHaveCount(2);
+  await expect(photo).toHaveCount(0);
+});
+
 test('every footer links to the source code', async ({ page }) => {
   for (const path of ['/', '/how-it-works', '/host', '/404.html']) {
     await page.goto(path);
