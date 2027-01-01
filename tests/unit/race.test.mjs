@@ -6,11 +6,12 @@ import { SAMPLE_NAMES, sampleNames } from '../../web/js/sample-names.js';
 
 const run = (picks, count, target) => { const r = new Race(count, target); picks.forEach((p) => r.apply(p)); return r; };
 
-test('sample names: the right number, no repeats, and everyone gets a turn', () => {
+test('sample names: the right number, in order, and everyone gets a turn', () => {
   const seen = new Set();
   for (let i = 0; i < 300; i++) {
     const names = sampleNames(5);
-    assert.equal(new Set(names).size, 5);
+    assert.equal(names.length, 5);
+    assert.deepEqual(names, SAMPLE_NAMES.filter((name) => names.includes(name)));
     for (const name of names) seen.add(name);
   }
   assert.deepEqual([...seen].sort(), [...SAMPLE_NAMES].sort());
