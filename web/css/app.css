@@ -151,6 +151,7 @@ html:has(.stage.full:not([hidden])) { background: var(--ink); }
 .chat .swatch { display: inline-block; width: 0.7rem; height: 0.7rem; margin-inline-end: 0.4rem; }
 .log { flex: 1 1 auto; min-height: 4.5rem; max-height: 14rem; overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid var(--ink-line); padding-block-start: 0.5rem; line-height: 1.35; }
 .log p { padding-block: 0.15rem; overflow-wrap: anywhere; }
+.log time { color: var(--stage-muted); font-size: 0.875rem; white-space: nowrap; }
 .chat-empty { color: var(--stage-muted); }
 .say { display: flex; gap: 0.5rem; }
 .say input { flex: 1; min-width: 0; }

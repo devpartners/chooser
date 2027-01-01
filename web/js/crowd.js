@@ -110,6 +110,7 @@ export class Crowd {
     while (!this.stopped) {
       // A hidden page goes quiet, which is what marks someone as away.
       if (!document.hidden) await this.sync().catch((error) => { if (error.code === 'removed') this.stop(); });
+      this.chat.showAges();
       await new Promise((resolve) => {
         let timer = setTimeout(resolve, this.unsent ? 500 : this.pace());
         this.wake = () => { clearTimeout(timer); timer = setTimeout(resolve, 300); this.wake = null; };
