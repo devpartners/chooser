@@ -130,7 +130,7 @@ form.addEventListener('change', () => {
 });
 
 // ---- Practice board: shows the names as they're typed, and can run a mock battle
-const EXAMPLE = ['Wayne', 'Emily', 'Priya', 'Marcus', 'Dana'];
+const EXAMPLE = ['William', 'Monica', 'Danny', 'Sharon', 'Billy', 'Kevin', 'T.J.', 'Anjali'];
 const PRACTICE_MS = 20_000;
 const call = $('#preview-call');
 const practice = $('#practice');
