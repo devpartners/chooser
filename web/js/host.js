@@ -1,6 +1,6 @@
 import { api, serverNow } from './api.js';
 import { listPeople } from './crowd.js';
-import { $, announce, calendarButton, copyText, count, formatCode, formatCountdown, formatLength, formatWhen, h, shareButton, store } from './ui.js';
+import { $, announce, calendarButton, copyText, count, formatCode, formatCountdown, formatLength, formatWhen, h, shareButton, store, fill } from './ui.js';
 
 const main = $('#main');
 const [code, key] = location.hash.slice(1).split('.');
@@ -36,7 +36,7 @@ async function act(body, button, done) {
 /** Who has checked in, and which of the names in the battle haven't. */
 function showPeople() {
   const missing = event.choices.filter((choice) => !people.some(({ name }) => name === choice));
-  here.replaceChildren(h('span', {}, people.length ? listPeople(people) : 'Nobody has checked in yet'),
+  fill(here, h('span', {}, people.length ? listPeople(people) : 'Nobody has checked in yet'),
     people.length > 0 && missing.length > 0 && event.status !== 'finished' && h('span', { class: 'hint' }, `Not here yet: ${missing.join(', ')}`));
 }
 
@@ -72,7 +72,7 @@ function render() {
       }) }, 'Remove battle'),
       h('button', { type: 'button', class: 'button quiet', onclick: () => confirm.close() }, 'Keep it')));
 
-  main.replaceChildren(
+  fill(main,
     h('h1', {}, event.title),
     h('div', { class: 'ticket' },
       h('div', {}, h('p', {}, 'Watch code'), h('p', { class: 'big-code' }, formatCode(code))),
