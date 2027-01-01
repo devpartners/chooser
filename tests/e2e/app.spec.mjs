@@ -339,6 +339,23 @@ test('watch links carry a preview that points at a real picture', async ({ reque
   expect((await request.head(`/w/${code}`)).status()).toBe(200);
 });
 
+test('the home page has a preview of its own, and so does every battle', async ({ request, baseURL }) => {
+  const preview = async (path) => {
+    const html = await (await request.get(path)).text();
+    return Object.fromEntries([...html.matchAll(/<meta (?:property|name)="((?:og|twitter):[^"]+)" content="([^"]*)">/g)].map(([, name, content]) => [name, content]));
+  };
+  const site = 'https://chooser.famantics.com';
+  const home = await preview('/');
+  expect(home).toMatchObject({ 'og:site_name': 'Chooser', 'og:title': 'Let the names battle it out', 'og:url': `${site}/`, 'og:image': `${site}/preview.png` });
+
+  const [tickets, dishes] = await Promise.all(['Patriots tickets', 'Who does the dishes'].map((title) => createBattle(request, { title, startInSeconds: 3600 })));
+  const [one, two] = await Promise.all([tickets, dishes].map(({ code }) => preview(`/w/${code}`)));
+  expect(one).toMatchObject({ 'og:title': 'Patriots tickets: watch the battle live', 'og:url': `${baseURL}/w/${tickets.code}` });
+  expect(two).toMatchObject({ 'og:title': 'Who does the dishes: watch the battle live', 'og:url': `${baseURL}/w/${dishes.code}` });
+  // The same kinds of tag everywhere, so a link looks alike wherever it points.
+  expect(Object.keys(home).sort()).toEqual(Object.keys(one).sort());
+});
+
 test('a viewer who is already waiting sees the host start early', async ({ page, request }) => {
   const event = await createBattle(request, { startInSeconds: 600 });
   await page.goto(`/w/${event.code}`);

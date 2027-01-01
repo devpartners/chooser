@@ -72,7 +72,7 @@ of a battle loses nothing.
 - **The crowd.** Viewers can check in with a name, on trust, then cheer and chat.
   Everyone with the watch code sees it. Each check-in and message is one small
   row, deleted a day after the battle. If this part fails, the battle carries on.
-- **Link previews.** `/w/CODE` is served by the API, which adds the prize to the
+- **Link previews.** The home page has fixed preview tags. `/w/CODE` is served by the API, which adds the prize to the
   page's preview tags. Never the names or the winner, since messaging apps keep
   copies. `npm run preview-image` redraws the picture.
 
