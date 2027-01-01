@@ -80,3 +80,23 @@ Already done. This is here in case it has to be done again.
 4. **GitHub environment.** `production`, open to the `main` branch only, with the
    secrets `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID`. They
    aren't passwords. They're secrets so that public logs don't show them.
+   `SAMPLE_PHOTO_BILLY` is optional: see [Billy's photo](#billys-photo).
+
+## Billy's photo
+
+The practice board on the home page shows a photo beside Billy. It isn't in the
+repo, where it would stay in the history for good. It's the `production`
+environment secret `SAMPLE_PHOTO_BILLY`, which `scripts/build-dist.sh` adds on
+deploy. Real battles never show it, even with a Billy in them.
+
+To take it down, delete the secret and deploy again:
+
+```sh
+gh secret delete SAMPLE_PHOTO_BILLY --env production --repo devpartners/chooser
+gh workflow run ci.yml --repo devpartners/chooser --ref main
+```
+
+To change it, set the secret to a square JPEG of about 200 pixels, in base64 on
+one line, and deploy again. Remove the photo's metadata first, since it can hold
+a location. A deploy from someone's own computer has no photo unless
+`SAMPLE_PHOTO_BILLY` is set there.

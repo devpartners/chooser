@@ -122,3 +122,4 @@ jobs:
       - run: ./scripts/deploy-azure.sh
         env:
           AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          SAMPLE_PHOTO_BILLY: ${{ secrets.SAMPLE_PHOTO_BILLY }} # optional (docs/operations.md)
