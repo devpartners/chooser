@@ -410,6 +410,46 @@ test('a viewer who is already waiting sees the host start early', async ({ page,
   await expect(page.getByRole('heading', { name: 'Leaderboard' })).toBeVisible({ timeout: 20_000 });
 });
 
+test('the host changes the title, and people already waiting see it', async ({ browser, page, request, baseURL }, info) => {
+  const event = await createBattle(request, { startInSeconds: 600 });
+  const other = await browser.newContext({ ...info.project.use, baseURL });
+  const viewer = await other.newPage();
+  await viewer.goto(`/w/${event.code}`);
+  await expect(viewer.getByRole('heading', { level: 1, name: 'Patriots tickets' })).toBeVisible();
+
+  await page.goto(`/host#${event.code}.${event.hostKey}`);
+  const field = page.getByLabel('What are they playing for?');
+  await expect(field).toHaveValue('Patriots tickets');
+  await field.fill('  ');
+  await page.getByRole('button', { name: 'Save new title' }).click();
+  await expect(field).toBeFocused();
+  await expect(field).toHaveAccessibleDescription(/Say what they’re playing for/);
+  await expectAccessible(page, 'host with a title error');
+
+  // As long as a title can be, to be sure it fits.
+  const title = 'Patriots tickets week 18 vs. Dolphins, '.padEnd(80, 'section 112, row 9, ').trim();
+  await field.fill(title);
+  await expect(page.locator('#new-title-error')).toBeEmpty();
+  await expect(field).not.toHaveAttribute('aria-invalid');
+  await page.getByRole('button', { name: 'Save new title' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+  await expect(page).toHaveTitle(`Hosting: ${title}`);
+  await expectAccessible(page, 'host with a new title');
+
+  await expect(viewer.getByRole('heading', { level: 1 })).toHaveText(title, { timeout: 10_000 });
+  await expect(viewer).toHaveTitle(`${title}: battle`);
+  await expect(viewer.getByRole('status').filter({ hasText: 'The title is now' })).toBeAttached();
+  await expectAccessible(viewer, 'waiting, with a new title');
+
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: title })).toBeVisible();
+
+  // The winner's screen names the new prize too.
+  await request.post(`/api/events/${event.code}/host`, { headers: { 'x-host-key': event.hostKey }, data: { action: 'start' } });
+  await expect(viewer.locator('.finale-note')).toContainText(title, { timeout: 60_000 });
+  await other.close();
+});
+
 test('dropping offline mid-battle recovers and still reaches the winner', async ({ page, request, context }) => {
   const event = await createBattle(request);
   await page.goto(`/w/${event.code}`);

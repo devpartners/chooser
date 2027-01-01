@@ -37,7 +37,12 @@ async function stayAwake() {
 
 async function live(event) {
   const size = { count: event.choices.length, target: event.target };
-  document.title = `${event.title}: battle`;
+  const heading = h('h1', {});
+  const showTitle = () => {
+    document.title = `${event.title}: battle`;
+    heading.textContent = event.title;
+  };
+  showTitle();
   // Remember the fingerprint from before the start, to compare afterwards.
   if (event.status === 'scheduled') store.set(`seal:${code}`, event.fingerprint);
 
@@ -68,7 +73,7 @@ async function live(event) {
   show.stats.reserved = () => (crowd.chat.el.isConnected && crowd.chat.shown ? 256 : 0);
   const controls = h('div', { class: 'controls', role: 'group', 'aria-label': 'Viewing options' }, pause, soundToggle(), calmToggle(), crowd.el);
   const stage = h('div', { class: 'stage full' },
-    h('div', { class: 'stage-top' }, h('h1', {}, event.title), h('p', {}, `First to ${num(event.target)}`)),
+    h('div', { class: 'stage-top' }, heading, h('p', {}, `First to ${num(event.target)}`)),
     call, show.board.el, controls, side);
   side.append(crowd.chat.el);
   main.replaceChildren(stage, crowd.dialog);
@@ -111,15 +116,24 @@ async function live(event) {
         const [mark, words] = marks.shift();
         if (left > mark - 2000) announce(`Starts in ${words}`);
       }
-      // The host can start early or move it, so keep checking.
+      // The host can start early, move it or change the title, so keep checking.
       if (Date.now() > nextCheck && left > 1500) {
         nextCheck = Date.now() + (left > 900_000 ? 30_000 : 5000);
         api.event(code).then((latest) => {
           net.hidden = true;
-          if (latest.startAt === event.startAt) return;
-          event.startAt = latest.startAt;
-          arrange(card());
-          announce(`The start moved to ${formatWhen(event.startAt)}`);
+          const news = [];
+          if (latest.title !== event.title) {
+            event.title = latest.title;
+            show.title = latest.title;
+            showTitle();
+            news.push(`The title is now ${event.title}.`);
+          }
+          if (latest.startAt !== event.startAt) {
+            event.startAt = latest.startAt;
+            arrange(card());
+            news.push(`The start moved to ${formatWhen(event.startAt)}.`);
+          }
+          if (news.length) announce(news.join(' '));
         }).catch((error) => { if (error.code === 'removed') event.gone = error; else net.hidden = false; });
       }
       if (event.gone) { crowd.stop(); gone(event.gone); return; }

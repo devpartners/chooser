@@ -70,6 +70,8 @@ test('check-in, cheers and chat go through the table', async () => {
 
 test('a battle runs, and removing it erases everything', async () => {
   const host = { 'x-host-key': event.hostKey };
+  assert.equal((await call(`/api/events/${event.code}/host`, { body: { action: 'rename', title: 'Dolphins tickets' }, headers: host })).status, 200);
+  assert.match((await call(`/w/${event.code}`)).text, /og:title" content="Dolphins tickets: watch the battle live"/);
   assert.equal((await call(`/api/events/${event.code}/host`, { body: { action: 'start' }, headers: host })).status, 200);
   await wait(13_000);
   const live = (await call(`/api/events/${event.code}/picks?from=0`)).json;
