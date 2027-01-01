@@ -339,6 +339,13 @@ test('watch links carry a preview that points at a real picture', async ({ reque
   expect((await request.head(`/w/${code}`)).status()).toBe(200);
 });
 
+test('every footer links to the source code', async ({ page }) => {
+  for (const path of ['/', '/how-it-works', '/host', '/404.html']) {
+    await page.goto(path);
+    await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Open source on GitHub' }), path).toHaveAttribute('href', 'https://github.com/devpartners/chooser');
+  }
+});
+
 test('the home page has a preview of its own, and so does every battle', async ({ request, baseURL }) => {
   const preview = async (path) => {
     const html = await (await request.get(path)).text();
