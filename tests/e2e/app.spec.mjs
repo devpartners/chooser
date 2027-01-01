@@ -333,6 +333,23 @@ test('chat: older messages say how long ago they were sent, and keep up', async 
   await expectAccessible(page, 'chat with times');
 });
 
+test('chat: new labels never pull someone away from what they scrolled back to read', async ({ page, request }) => {
+  const event = await createBattle(request, { startInSeconds: 600 });
+  const now = Date.now();
+  const messages = Array.from({ length: 30 }, (_, i) => ({ id: `m-${i}`, name: 'Wayne', text: 'blah '.repeat(i + 1).trim(), at: now - 45_000 }));
+  await page.route('**/crowd?*', (route) => route.fulfill({ json: { people: [], cheers: [], messages } }));
+  await page.goto(`/w/${event.code}`);
+  const log = page.getByRole('log', { name: 'Messages' });
+  const oldest = log.locator('p').first();
+  await expect(log.locator('p')).toHaveCount(30);
+  await log.evaluate((el) => { el.scrollIntoView({ block: 'center' }); el.scrollTop = 0; });
+  await expect(oldest.locator('time')).toBeEmpty();
+
+  await expect(oldest.locator('time')).toHaveText('1m ago', { timeout: 25_000 });
+  expect(await log.evaluate((el) => el.scrollTop)).toBe(0);
+  await expect(oldest).toBeInViewport();
+});
+
 test('with less motion, a cheer sits still; and a broken crowd never stops the battle', async ({ page, request }) => {
   const event = await createBattle(request);
   await page.emulateMedia({ reducedMotion: 'reduce' });
