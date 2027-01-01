@@ -19,7 +19,7 @@ const api = createApp({ store, passcode: process.env.HOST_PASSCODE ?? '', versio
 // A battle that finished a few minutes ago, so the results page has something to show.
 const past = createApp({ store, now: () => Date.now() - 600_000 });
 const demo = JSON.parse((await past.handle('POST events', { rawBody: JSON.stringify({
-  title: 'Patriots tickets', choices: ['Wayne', 'Emily', 'Priya', 'Marcus', 'Dana'], target: 101, durationSeconds: 60, startInSeconds: 10,
+  title: 'Patriots tickets', choices: ['William', 'Monica', 'Danny', 'Sharon', 'Billy', 'Kevin', 'T.J.', 'Anjali'], target: 101, durationSeconds: 60, startInSeconds: 10,
 }) })).body);
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json', '.txt': 'text/plain' };

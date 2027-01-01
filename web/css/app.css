@@ -185,7 +185,8 @@ html:has(.stage.full:not([hidden])) { background: var(--ink); }
 .panes[data-shape='tile'] .pane-in { padding: 0.85rem 1rem; flex-direction: column; }
 .panes[data-shape='tile'] .pane-meta { justify-content: space-between; }
 .panes[data-size='small'] .pane-score { font-size: 1.3rem; }
-.panes[data-size='small'] .pane-rank { font-size: 0.9rem; }
+.panes[data-size='small'] .pane-rank { font-size: 0.9rem; line-height: 1.1; }
+.panes[data-size='small'][data-shape='lane'] .pane-meta { gap: 0; }
 .panes[data-size='small'] .pane-in { padding: 0.3rem 0.7rem; }
 .ruler { position: absolute; visibility: hidden; font-size: 100px; }
 

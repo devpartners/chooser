@@ -171,6 +171,20 @@ test('a practice round runs to a winner without creating anything', async ({ pag
   expect(created).toBe(0);
 });
 
+test('the sample names all fit, with every score clear of the ring around the latest pick', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Run a practice round' }).click();
+  await expect(page.locator('.pane-rank').last()).toHaveText(/\d/, { timeout: 15_000 });
+  const RING = 5;
+  const covered = await page.evaluate((ring) => [...document.querySelectorAll('.pane')].filter((pane) => {
+    const box = pane.getBoundingClientRect();
+    return pane.querySelector('.pane-score').getBoundingClientRect().top < box.top + ring
+      || pane.querySelector('.pane-rank').getBoundingClientRect().bottom > box.bottom - ring;
+  }).map((pane) => pane.textContent), RING);
+  expect(covered).toEqual([]);
+  await expect(page.locator('.pane')).toHaveCount(8);
+});
+
 test('watch codes: typed loosely, or wrong', async ({ page, request }) => {
   const { code } = await createBattle(request, { startInSeconds: 3600 });
   await page.goto('/');
